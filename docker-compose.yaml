@@ -1,0 +1,37 @@
+version: '3.8'
+services:
+  mysql_db:
+    image: mysql:8.0
+    container_name: mysql_container
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: store_db
+    ports:
+      - "3306:3306"
+
+  airflow_container:
+    build: .
+    container_name: airflow_container
+    depends_on:
+      - mysql_db
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./scripts:/opt/airflow/scripts
+      - ./data:/opt/airflow/data
+    environment:
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres_db:5432/airflow
+      # Isse login problem solve ho jayegi
+      - AIRFLOW_WWW_USER_USERNAME=abhishek
+      - AIRFLOW_WWW_USER_PASSWORD=admin@123
+    ports:
+      - "8080:8080"
+    command: standalone
+
+  postgres_db:
+    image: postgres:13
+    container_name: postgres_db
+    environment:
+      - POSTGRES_USER=airflow
+      - POSTGRES_PASSWORD=airflow
+      - POSTGRES_DB=airflow
